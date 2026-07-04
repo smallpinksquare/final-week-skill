@@ -1,0 +1,23 @@
+# PDF 构建中间产物
+_header.tex
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# 生成的 PDF（按需取消注释保留 demo）
+# *.pdf
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
