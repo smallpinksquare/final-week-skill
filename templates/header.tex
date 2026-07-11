@@ -33,6 +33,10 @@
 
 % ---- 表格：长表紧凑 ----
 \usepackage{etoolbox}
+% ---- 目录链接修复：phantomsection 让 hyperref 正确创建章节目标 ----
+\pretocmd{\section}{\phantomsection}{}{}
+\pretocmd{\subsection}{\phantomsection}{}{}
+\pretocmd{\subsubsection}{\phantomsection}{}{}
 \renewcommand{\arraystretch}{1.1}
 \AtBeginEnvironment{longtable}{\small}
 % 三线表表头浅底辅助：\headrow

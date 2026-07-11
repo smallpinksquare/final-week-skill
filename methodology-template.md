@@ -143,15 +143,22 @@
 
 | 文件 | 用途 | 每次要改吗 |
 |---|---|---|
-| `header.tex` | 全部 LaTeX 头：配色、代码灰底换行、表格紧凑、彩色提示框(tcolorbox)、标题色、页眉（`@@TITLE@@` 占位） | **不改**（tex 一次写好） |
-| `cover.tex` | 封面页：【板块名称】/【副标题】/【日期】/【底部模块列表】，全是 `【...】` 占位符 | **改文字** |
+| `header.tex` | 全部 LaTeX 头：配色、代码灰底换行、表格紧凑、彩色提示框(tcolorbox)、标题色、页眉（`@@TITLE@@` 占位）、`\phantomsection` 修复目录链接 | **不改**（tex 一次写好） |
+| `cover.tex` | 封面页：【板块名称】/【副标题】/【日期】/【底部模块列表】，全是 `【...】` 占位符；末尾 `\pagenumbering{roman}` 让目录用罗马数字 | **改文字** |
 | `boxes.lua` | pandoc lua filter：`::: essence`/`method`/`pitfall`/`example` → 四色块 | **不改** |
-| `build.sh` | 一键编译；顶部 `TITLE`/`SRC`/`OUT` 三个变量，sed 注入页眉 | **改 TITLE + SRC（源 md 名）** |
+| `build.sh` | 一键编译；顶部 `TITLE`/`SRC`/`OUT` 三个变量，sed 注入页眉；生成 tex 后跑 xelatex 3 遍（TOC 需多次编译） | **改 TITLE + SRC（源 md 名）** |
 
 **新项目流程**：
 1. 拷贝 4 个文件到项目根目录。
 2. 改 `build.sh` 顶部 `TITLE="【板块名称】"`（页眉）与 `SRC="讲解.md"`（源 markdown 文件名，按实际改）。
 3. 改 `cover.tex` 里的 `【...】` 文字。
+3.5. 在 `讲解.md` **最开头**加入 raw LaTeX 块（切换页码为阿拉伯数字，避免与封面页码重复导致目录链接错乱）：
+
+   ````{=latex}
+   \clearpage
+   \pagenumbering{arabic}
+   ````
+
 4. `bash build.sh` → 出 PDF。
 
 > tex 在 `header.tex` 写一次，之后所有项目复用，永不重写。`build.sh` 自动把 `TITLE` 注入 `header.tex` 的 `@@TITLE@@`。
@@ -241,6 +248,10 @@
 | tcolorbox 跨页色块报错/内容溢出 | 4 色块未启用 breakable | `header.tex` 里 `\usepackage[most]{tcolorbox}` 加载库；每个 `\newtcolorbox{essence/method/pitfall/example}` 须显式 `breakable=true`（模板已配） |
 | `::: essence` 等没渲染成色块，仍是普通引用 | 没加 `--lua-filter=boxes.lua` | `build.sh` 已带；手改时别删该参数 |
 | boxes.lua 报 `untagged value` | pandoc 2.12 的 `pandoc.List` `..`/`:extend` 实现问题 | 用普通 table 平铺返回：`local out={}; out[#out+1]=open; for _,b in ipairs(el.content) do out[#out+1]=b end; out[#out+1]=close; return out`（templates/boxes.lua 已如此实现，勿回退） |
+| 目录条目全指向第 1 页（封面） | pandoc 的 `\hypertarget` 包裹 `\section`，hyperref 无法创建章节目标，回退到 `Doc-Start` | `header.tex` 加 `\pretocmd{\section}{\phantomsection}{}{}`（模板已配） |
+| 目录页码与实际页码不符 | `\setcounter{page}{1}` 导致封面与正文页码重复 | `cover.tex` 用 `\pagenumbering{roman}`；正文 md 开头加 `\clearpage` + `\pagenumbering{arabic}` |
+| 目录链接偏 1 页 | `\pagenumbering` 不换页，`\phantomsection` 锚点落在目录页 | 正文 md 开头 raw LaTeX 块加 `\clearpage` 确保新起一页 |
+| pandoc 直出 PDF 目录链接未更新 | pandoc 自动编译可能只跑 1-2 遍，TOC 交叉引用未完全解析 | `build.sh` 改为生成 tex + xelatex 3 遍（模板已配） |
 
 ---
 
