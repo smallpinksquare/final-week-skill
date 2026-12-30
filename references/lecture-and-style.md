@@ -72,7 +72,7 @@ AI 单次生成整本书时极易卡在 35～45 页左右：遇到内容很多�
 
 为保证 `templates/build.py` 与 `boxes.lua` 一次编译通过且版面统一，编写 `src/lecture.md`（及 `src/problems.md`）时必须遵守以下格式规则：
 
-1. **纯净语义输入**：严禁在 Markdown 中写任何原始 LaTeX 排版命令（如 `\newpage`、`\clearpage`、`\pagenumbering`、`\vspace`、`\color`、`\resizebox`）、原始 HTML 标签或顶部 YAML 元数据块（Pandoc 已关闭上述扩展，写入会直接报错或原样暴露）。封面与页眉信息一律只写进 `src/metadata.json`。
+1. **纯净语义输入**：严禁在 Markdown 中写任何原始 LaTeX 排版命令（如 `\newpage`、`\clearpage`、`\pagenumbering`、`\vspace`、`\color`、`\resizebox`）、原始 HTML 标签（如 `<br>`、`<div>`、`<span>`）或顶部 YAML 元数据块（`boxes.lua` 会直接报错拦截）。允许在底稿中使用纯 HTML 注释（如 `<!--FW_END-->`、`<!-- CH2_END -->`）作为分批追加或章节修订的定位锚点，编译时会自动剥离，绝不会印入最终 PDF。封面与页眉信息一律只写进 `src/metadata.json`。
 2. **标题最高只用三级**：只使用 `#`（一级）、`##`（二级）、`###`（三级）。禁止使用 `####` 四级及更深标题（`boxes.lua` 会直接拦截报错）；更细的分点改用有序列表、无序列表或段首粗体短语。
 3. **六种受控提示框**：
    - 只允许使用以下 6 种 fenced div 标签（框标题由模板自动生成，**严禁在框内第一行重复手写 `**本质视角**`、`**【陷阱】**` 等粗体标签**）：

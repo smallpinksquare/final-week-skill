@@ -684,12 +684,13 @@ def build_pdf(input_md: Path, metadata_json: Path, output_pdf: Path, preview_dir
         (build_dir / "metadata.tex").write_text(metadata_tex, encoding="utf-8")
         shutil.copyfile(templates_dir / "master.tex", build_dir / "master.tex")
 
-        # 单次调用 Pandoc 关闭所有原始样式注入扩展并通过 boxes.lua 输出 body.tex
+        # 单次调用 Pandoc：开启 +raw_html+raw_tex 让 AST 显式识别原始标签/注释，
+        # 交由 boxes.lua Pass 1 静默剥离纯 HTML 注释（如 <!--FW_END-->）并报错拦截其他原生 HTML/LaTeX 排版指令
         body_tex = build_dir / "body.tex"
         pandoc_cmd = [
             tools["pandoc"],  # type: ignore[list-item]
             str(input_md.resolve()),
-            "--from=markdown-smart+fenced_divs+tex_math_dollars-raw_tex-raw_html-raw_attribute-yaml_metadata_block-pandoc_title_block-latex_macros",
+            "--from=markdown-smart+fenced_divs+tex_math_dollars+raw_html+raw_tex-raw_attribute-yaml_metadata_block-pandoc_title_block-latex_macros",
             "--to=latex",
             f"--lua-filter={templates_dir / 'boxes.lua'}",
             "--top-level-division=section",
