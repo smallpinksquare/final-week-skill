@@ -1,120 +1,75 @@
-# final-week — 期末周复习 skill
+# final-week — 单科期末高分复习讲义与题目分析 PDF 生成 skill
 
-> 一个可调用的 Claude Code skill，指导你从**开学**就启动期末复习，期末复习周按四步法逐科推进，并生成一张 AI 填骨架、你填内容的「复习路线图表」。
-
-## 这是什么
-
-把"期末周怎么复习"做成了一套可复用方法论 + 可调用 skill。它不替你复习，而是**告诉 Claude 怎么帮你复习**：先问什么、再做什么、表怎么生成、PDF 怎么出、踩什么坑。
-
-核心一句话：**复习从开学启动，复习周按"知识清单 → 模拟题 → 难题"逐科推进，全程用一张路线图表调度。**
+面向单门课程的期末高分目标，基于课程复习材料（复习课总结、历年真题、作业小测、教材、日常课件、指定参考题与前人笔记），先做材料预审并在聊天框与用户做一次简短需求确认，再按真实内容体量分批撰写平实无 AI 味的“知识讲解”与独立“题目与常见坑点专项分析”，最后通过锁定的 `Pandoc + XeLaTeX` 学术模板编译并通过日志 + 150 DPI 看图双层检查，输出干净统一的复习 PDF。
 
 ## 安装
 
-把本仓库目录放到 Claude Code 的用户级 skills 路径下，重命名为 `final-week`：
+将本仓库克隆到你所用 Agent 工具的 skills 目录下，命名为 `final-week`：
 
 ```bash
-# macOS / Linux
-git clone <repo-url> ~/.claude/skills/final-week
+# Claude Code (macOS / Linux)
+git clone https://github.com/smallpinksquare/final-week-skill.git ~/.claude/skills/final-week
+
+# Codex / Gemini 等工具（按实际 skills 目录替换目标路径）
+git clone https://github.com/smallpinksquare/final-week-skill.git ~/.codex/skills/final-week
 
 # Windows (Git Bash)
-git clone <repo-url> "$USERPROFILE/.claude/skills/final-week"
+git clone https://github.com/smallpinksquare/final-week-skill.git "$USERPROFILE/.claude/skills/final-week"
 ```
 
-安装后在任意项目里即可触发，无需 `/final-week` 之外的配置。
+## 触发与使用方式
 
-## 怎么调用
+在对话中直接给出目标科目的资料文件夹路径即可（可顺带补充老师口头划的重点、参考题源或自己最困惑的章节）：
 
-用户级 skill，任意项目里输入：
+- “用 `final-week` 帮我做一下这个文件夹里的计组期末复习讲义，老师说大题可以参考 408”
+- “帮我整理这门课的期末复习讲义和真题坑点分析 PDF”
 
+全程无需手动填写任何 `.md` 计划表。AI 会先只读扫完材料，在动笔前用十几行平实的文字与你确认主线和重点安排，确认后分批生成并交付最终 PDF。
+
+## 科目目录下的输出结构（零垃圾文件）
+
+原始课程文件夹内的所有子目录与资料保持严格只读（不移动、不改名、不复制），仅在科目目录下新建 `期末复习讲义/`：
+
+```text
+<科目文件夹>/
+├── <原有的课件/作业/真题等子文件夹>   # 严格只读，原样不动
+└── 期末复习讲义/
+    ├── 复习讲义-【科目】.pdf         # 最终交付阅读的成品 PDF（超厚拆册时为知识讲义 + 题目分析 2 本 PDF）
+    └── src/                         # 留供后续修改要求、补充新卷子重编 PDF 复用的内部底稿
+        ├── plan.md                  # 材料映射、考情重点、定制要求、分批进度与修订记录
+        ├── metadata.json            # 封面与页眉的 5 个文字字段
+        ├── lecture.md               # 讲义正文底稿（拆册时另含 problems.md）
+        └── figures/                 # 按需创建：仅当正文引用了课件/真题配图时才存在
 ```
-/final-week
-```
 
-或直接说人话触发：
+所有提取缓存、LaTeX 编译中间文件与 `pdftoppm` 质检预览图均在系统 `/tmp/final-week-*` 中处理并在交付前清理。
 
-- 期末周 / 期末复习 / 复习计划 / 知识清单 / 考试复习
-- "帮我排这学期的期末复习计划"
-- final exam review / finals week
+## 技能内部文件结构
 
-## 四步复习方法论
-
-| 步骤 | 做什么 | 关键点 |
-|---|---|---|
-| ① 学要早 | 从开学就启动，锁定"考得早、难"的课 | 硬性起点，不是可选原则；时间不足的根因是学期中不动手 |
-| ② 知识清单 | 材料+大纲+知识点全过，出完整清单 | **复用《methodology-template.md》**，出 大纲/讲解/讲解.pdf |
-| ③ 模拟题 | 往年卷/模拟题限时过 | 错题回补清单（闭环），与清单交替 |
-| ④ 难题 | 题库/压轴**多刷** | 限时，超时跳过/问人，查漏补缺 |
-
-> ①是学期原则；②③④是复习周每科推进序列。
-
-## 核心产出：复习路线图表
-
-AI 生成骨架，你填科目与材料、自己细化到天。分两段：
-
-**A 段 · 学期中（开学 → 期末复习前）** — 跨科总阶段
-
-| 时间段 | 做什么 | 需要什么 |
-|---|---|---|
-| 开学头两周 | 摸清考试时间/占比/形式，锁定早考难的课 | 教学日历、大纲 |
-| 学期中日常 | 跟进度、留笔记；早锁定的课提前推进 | 课件、教材 |
-| 期末前 1–2 周 | 启动各科知识清单制作 | 大纲、材料、方法论模板 |
-
-**B 段 · 期末复习周 · 单科模板**（每科复制一份，科序自排）
-
-| 步骤 | 做什么 | 需要什么 |
-|---|---|---|
-| ① 知识清单 | 全过出清单（调板块模板） | 大纲、课件、方法论模板 |
-| ② 题目 | 模拟题限时，错题回补 | 模拟题、往年卷 |
-| ③ 难题 | 多刷限时，查漏补缺 | 题库、错题本 |
-
-## 文件结构
-
-```
+```text
 final-week/
-├── SKILL.md                          # skill 本体（方法论 + 触发词 + 流程）
-├── README.md                         # 本文件
-├── methodology-template.md     # 第②步知识清单必用（依赖）
-├── LICENSE                           # MIT
-└── templates/                        # PDF 生成模板（4 个，一次写好不重写）
-    ├── build.sh                      # 一键编译，顶部改 TITLE + SRC 两行
-    ├── header.tex                    # 全部 tex：4 色块 + booktabs + titlerule + 代码灰底
-    ├── cover.tex                     # 封面页，改占位符文字
-    └── boxes.lua                     # ::: essence/method/pitfall/example → 四色块
+├── SKILL.md                         # 主入口：五步主流程、文件夹白名单禁令、PDF 九条强制规范与十项看图清单
+├── README.md                        # 说明文档
+├── LICENSE                          # MIT
+├── references/
+│   ├── material-and-intake.md       # 9 类材料三层分级、复习总结主线、劣质 PPT 降级、三步需求确认与 plan.md 规范
+│   ├── lecture-and-style.md         # 知识讲解结构、按章分批写作防 40 页压缩/注水、平实去 AI 味文风、迭代答疑规范
+│   └── problem-analysis.md          # 独立“题目与常见坑点专项分析”写法（题型映射表 + 四步拆解 + 变式避坑）
+└── templates/
+    ├── build.py                     # Python 3 标准库跨平台统一构建、两阶段字体探测、日志硬检与 150 DPI 抽样渲染程序
+    ├── build.sh                     # macOS / Linux 兼容调用包装脚本
+    ├── master.tex                   # 固定主控模板（封面 / 目录罗马页码 / 正文阿拉伯页码三区隔离）
+    ├── header.tex                   # 固定白底深蓝学术讲义全部视觉参数（A4 版心、11 项配色、6 类提示框、折行代码框）
+    ├── cover.tex                    # 单页白底居中封面模板
+    └── boxes.lua                    # Pandoc 过滤器（1~3 级标题与 6 类提示框校验、固定列宽三线长表、纯文本代码块）
 ```
 
-## PDF 模板用法（tex 一次写好，不重复）
+## 运行环境依赖
 
-每个新板块项目：
-
-1. 拷贝 `templates/` 下 4 个文件到项目根目录。
-2. 改 `build.sh` 顶部 `TITLE="..."`（页眉用）与 `SRC="讲解.md"`（源 markdown 文件名）。
-3. 改 `cover.tex` 里的 `【...】` 文字。
-4. `bash build.sh` → 出 `讲解.pdf`。
-
-> tex 全在 `header.tex` 写一次，之后所有项目复用，永不重写。`build.sh` 自动把 `TITLE` 注入页眉。
-
-### 四类彩色色块（md 写法）
-
-框标题由模板自动加，md 里不用手写标签：
-
-```
-::: essence    → 本质视角（蓝）
-::: method     → 方法（绿）
-::: pitfall    → 易错点（橙）
-::: example    → 例（灰）
-```
-
-四类对应方法论的"本质先行 / 方法选择 / 陷阱 / 例题"。
-
-## 依赖
-
-- **`methodology-template.md`** — 第②步知识清单必须调用它（填占位符 → 大纲 → 讲解 → PDF）。无则降级为自建 markdown 清单。
-- **`templates/`** — PDF 生成必用。无则降级为纯 md 不出 PDF。
-- 工具链：pandoc ≥ 2.12 + xelatex（TeX Live 2025）+ 中文字体 SimSun/SimHei。
-
-## 与板块讲解模板的关系
-
-`final-week` 是**调度中枢**（排计划、四步法、路线图表）；`methodology-template.md` 是**单科知识清单的执行手册**。第②步把每科信息填进板块模板占位符，走其流程产出该科讲解资料。
+- Python 3.10+（仅使用标准库）
+- Pandoc 3.0+（支持 `+lua`）
+- TeX Live / MacTeX / MiKTeX（含 `xelatex`、`latexmk` 及 `ctex`、`xeCJK`、`unicode-math`、`tcolorbox`、`booktabs`、`longtable`、`fvextra` 等常用宏包）
+- Poppler `pdftoppm`（用于渲染 150 DPI 页面图片完成视觉检查）
 
 ## License
 

@@ -1,0 +1,47 @@
+% master.tex — final-week 固定文档主控模板（只读调用，禁止复制到用户科目目录修改）
+\documentclass[11pt,a4paper,UTF8,fontset=none]{ctexart}
+
+\usepackage[
+  a4paper,
+  left=24mm,
+  right=24mm,
+  top=25mm,
+  bottom=25mm,
+  headheight=15pt,
+  headsep=6mm,
+  footskip=12mm
+]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{unicode-math}
+\unimathsetup{math-style=ISO,bold-style=ISO}
+
+% 由 build.py 经两阶段实测编译探测后生成的字体绑定与安全转义元数据
+\input{fonts.tex}
+\input{metadata.tex}
+
+% 固定学术讲义视觉样式库
+\input{header.tex}
+
+\begin{document}
+
+% ---- 第一区：封面（无页码、无页眉、关闭页面锚点防页码冲突）----
+\hypersetup{pageanchor=false}
+\pagestyle{empty}
+\input{cover.tex}
+\clearpage
+
+% ---- 第二区：目录（独立起页，罗马页码 i, ii...，无页眉）----
+\pagenumbering{roman}
+\pagestyle{fwfront}
+\hypersetup{pageanchor=true}
+{\setlength{\parskip}{2pt}\tableofcontents}
+\clearpage
+
+% ---- 第三区：正文（阿拉伯页码从 1 开始，左侧短标题页眉）----
+\pagenumbering{arabic}
+\pagestyle{fwbody}
+\input{body.tex}
+
+\end{document}

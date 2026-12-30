@@ -1,74 +1,217 @@
-% header.tex — 讲解.pdf 的 LaTeX 导言区（一次写好，勿每次重写）
-% 模板用法：build.sh 会把 @@TITLE@@ 替换为页眉标题，无需手改本文件。
-% 合自离散成熟模板：4 色块(essence/method/pitfall/example) + booktabs三线表 + titlerule标题
-% 保留：fvextra 代码灰底换行 + 长表紧凑 + 可复用 cover.tex
+% header.tex — final-week 固定白底深蓝学术讲义视觉样式库（只读模板，禁止私自改动）
 
-\usepackage{amsmath,amssymb,mathtools}
 \usepackage{xcolor}
-\usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{longtable}
 \usepackage{colortbl}
 \usepackage[most]{tcolorbox}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-
-% ---- 配色（主色 + 四色块）----
-\definecolor{maincolor}{HTML}{1F4E79}
-\definecolor{essencebg}{HTML}{EAF2FB}\definecolor{essencebar}{HTML}{1F4E79}
-\definecolor{methodbg}{HTML}{EAF7EE}\definecolor{methodbar}{HTML}{2E7D32}
-\definecolor{pitfallbg}{HTML}{FDF1E3}\definecolor{pitfallbar}{HTML}{C75B12}
-\definecolor{examplebg}{HTML}{F4F4F4}\definecolor{examplebar}{HTML}{555555}
-\definecolor{shadecolor}{HTML}{F5F5F5}
-
-% ---- 超链接 / 目录配色 ----
-\hypersetup{linkcolor=maincolor,urlcolor=maincolor,citecolor=maincolor,linktoc=all}
-
-% ---- 行距 ----
-\linespread{1.35}
-
-% ---- 代码块：自动换行 + 灰底 ----
 \usepackage{fvextra}
-\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines=true, breakanywhere=true, breakautoindent=false, commandchars=\\\{\}}
-
-% ---- 表格：长表紧凑 ----
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{titletoc}
 \usepackage{etoolbox}
-% ---- 目录链接修复：phantomsection 让 hyperref 正确创建章节目标 ----
-\pretocmd{\section}{\phantomsection}{}{}
-\pretocmd{\subsection}{\phantomsection}{}{}
-\pretocmd{\subsubsection}{\phantomsection}{}{}
-\renewcommand{\arraystretch}{1.1}
-\AtBeginEnvironment{longtable}{\small}
-% 三线表表头浅底辅助：\headrow
-\newcommand{\headrow}{\rowcolor{essencebg}}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[unicode,colorlinks=true,pdfborder={0 0 0},hypertexnames=true]{hyperref}
 
-% ---- 段落 ----
+% ---- 编译日志严格缺字追踪与零盒溢出容差 ----
+\tracinglostchars=3
+\hfuzz=0pt
+\vfuzz=0pt
+
+% ---- 固定 11 项低饱和度颜色配置 ----
+\definecolor{maincolor}{HTML}{1F4E79}
+\definecolor{subcolor}{HTML}{284D68}
+\definecolor{bodycolor}{HTML}{202A33}
+\definecolor{mutedcolor}{HTML}{536575}
+\definecolor{rulecolor}{HTML}{CDD8E2}
+
+\definecolor{essencebar}{HTML}{285F91}
+\definecolor{essencebg}{HTML}{F0F5FA}
+\definecolor{methodbar}{HTML}{28664F}
+\definecolor{methodbg}{HTML}{F0F7F3}
+\definecolor{pitfallbar}{HTML}{98501F}
+\definecolor{pitfallbg}{HTML}{FCF4EB}
+\definecolor{examplebar}{HTML}{526273}
+\definecolor{examplebg}{HTML}{F3F5F7}
+
+\definecolor{theadbg}{HTML}{EAF0F6}
+\definecolor{codebg}{HTML}{F5F7F9}
+\definecolor{codeborder}{HTML}{D8E0E7}
+
+\hypersetup{
+  linkcolor=maincolor,
+  urlcolor=maincolor,
+  citecolor=maincolor,
+  linktoc=all
+}
+
+% ---- 正文字号、基线间距、公式间距与分页保护 ----
+\AtBeginDocument{%
+  \fontsize{11pt}{17.5pt}\selectfont
+  \color{bodycolor}%
+  \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{5pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 1pt}%
+}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.5em}
-\emergencystretch=3em
+\setlength{\parskip}{5pt plus 1pt}
+\emergencystretch=2em
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
 
-% ---- 结构化色块：4 种，左边栏 + 自动加标题 ----
-% md 用法：::: essence / ::: method / ::: pitfall / ::: example（见 boxes.lua）
-\newtcolorbox{essence}{colback=essencebg,colframe=essencebar,boxrule=0pt,breakable=true,leftrule=4pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
-  before upper={\textbf{\textcolor{essencebar}{本质视角}}\par\smallskip}}
-\newtcolorbox{method}{colback=methodbg,colframe=methodbar,boxrule=0pt,breakable=true,leftrule=4pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
-  before upper={\textbf{\textcolor{methodbar}{方法}}\par\smallskip}}
-\newtcolorbox{pitfall}{colback=pitfallbg,colframe=pitfallbar,boxrule=0pt,breakable=true,leftrule=4pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
-  before upper={\textbf{\textcolor{pitfallbar}{易错点}}\par\smallskip}}
-\newtcolorbox{example}{colback=examplebg,colframe=examplebar,boxrule=0pt,breakable=true,leftrule=4pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
-  before upper={\textbf{\textcolor{examplebar}{例}}\par\smallskip}}
+% ---- Pandoc 正文片段常用辅助宏兼容 ----
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
 
-% ---- 标题样式（主色，章标题下加细横线）----
-\titleformat{\section}{\zihao{3}\bfseries\color{maincolor}}{\thesection}{1em}{}[{\vspace{3pt}\color{maincolor}\titlerule[0.8pt]}]
-\titlespacing*{\section}{0pt}{14pt}{8pt}
-\titleformat{\subsection}{\zihao{4}\bfseries\color{maincolor}}{\thesubsection}{1em}{}
-\titlespacing*{\subsection}{0pt}{10pt}{5pt}
-\titleformat{\subsubsection}{\normalsize\bfseries\color{maincolor!85}}{\thesubsubsection}{1em}{}
-\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+% ---- 列表统一间距与最多三级嵌套样式 ----
+\setlist[itemize]{itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt,leftmargin=1.8em}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt,parsep=0pt,partopsep=0pt,leftmargin=2em}
+\setlist[itemize,1]{label=\textcolor{subcolor}{\textbullet}}
+\setlist[itemize,2]{label=\textcolor{mutedcolor}{--}}
+\setlist[itemize,3]{label=\textcolor{mutedcolor}{$\cdot$}}
 
-% ---- 页眉页脚 ----
-\fancyhf{}
-\fancyhead[L]{\small\color{maincolor}@@TITLE@@}
-\fancyfoot[C]{\textcolor{gray}{— \thepage\ —}}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
+% ---- 1~3 级标题（由 ctex 统一管理，带防孤行与一级底线）----
+\ctexset{
+  contentsname = {目\hspace{0.5em}录},
+  figurename = {图},
+  tablename = {表},
+  secnumdepth = 3,
+  tocdepth = 3,
+  section = {
+    name = {,},
+    number = \arabic{section},
+    format = \fontsize{16pt}{23pt}\selectfont\sffamily\bfseries\color{maincolor},
+    aftername = \hspace{0.6em},
+    beforeskip = 20pt,
+    afterskip = 10pt,
+    aftertitle = {\par\nobreak\vspace{3pt}{\color{maincolor}\hrule height 0.6pt}\nobreak}
+  },
+  subsection = {
+    format = \fontsize{13.5pt}{20pt}\selectfont\sffamily\bfseries\color{subcolor},
+    aftername = \hspace{0.5em},
+    beforeskip = 15pt,
+    afterskip = 7pt
+  },
+  subsubsection = {
+    format = \fontsize{11.5pt}{17pt}\selectfont\sffamily\bfseries\color{bodycolor},
+    aftername = \hspace{0.5em},
+    beforeskip = 10pt,
+    afterskip = 5pt
+  }
+}
+
+\pretocmd{\section}{\needspace{6\baselineskip}\phantomsection}{}{}
+\pretocmd{\subsection}{\needspace{5\baselineskip}\phantomsection}{}{}
+\pretocmd{\subsubsection}{\needspace{4\baselineskip}\phantomsection}{}{}
+
+% ---- 目录层级排版 ----
+\titlecontents{section}[0em]
+  {\addvspace{6pt}\sffamily\bfseries\color{maincolor}}
+  {\contentslabel{1.4em}}
+  {}
+  {\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{subsection}[1.5em]
+  {\addvspace{2pt}\color{bodycolor}}
+  {\contentslabel{2.1em}}
+  {}
+  {\textcolor{mutedcolor}{\titlerule*[0.6pc]{.}}\textcolor{bodycolor}{\contentspage}}
+\titlecontents{subsubsection}[3.0em]
+  {\addvspace{1pt}\fontsize{10.5pt}{16pt}\selectfont\color{mutedcolor}}
+  {\contentslabel{2.8em}}
+  {}
+  {\textcolor{mutedcolor}{\titlerule*[0.6pc]{.}\contentspage}}
+
+% ---- 页面样式：目录 fwfront 与正文 fwbody ----
+\fancypagestyle{fwfront}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\fontsize{9pt}{13pt}\selectfont\color{mutedcolor}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{fwbody}{%
+  \fancyhf{}%
+  \fancyhead[L]{\makebox[\linewidth][l]{\fontsize{9pt}{13pt}\selectfont\sffamily\color{mutedcolor}\FWShortTitle}}%
+  \fancyfoot[C]{\fontsize{9pt}{13pt}\selectfont\color{mutedcolor}— \thepage\ —}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% ---- 表格基础参数 ----
+\setlength{\heavyrulewidth}{0.8pt}
+\setlength{\lightrulewidth}{0.4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{8pt}
+
+% ---- 六类语义提示框（共享统一几何参数，frame hidden 杜绝四边杂线）----
+\tcbset{
+  fwboxbase/.style 2 args={
+    enhanced,
+    breakable=true,
+    frame hidden,
+    colback=#2,
+    borderline west={2.5pt}{0pt}{#1},
+    arc=1.5pt,
+    outer arc=1.5pt,
+    left=10pt,
+    right=10pt,
+    top=7pt,
+    bottom=7pt,
+    before skip=8pt,
+    after skip=8pt,
+    parbox=false,
+    fontupper=\fontsize{11pt}{17.5pt}\selectfont\color{bodycolor}
+  }
+}
+
+\newcommand{\fwboxtitle}[2]{%
+  {\fontsize{11pt}{16pt}\selectfont\sffamily\bfseries\textcolor{#1}{#2}}\par\vspace{3pt}\nobreak
+}
+
+\newtcolorbox{essence}{fwboxbase={essencebar}{essencebg},
+  before upper={\fwboxtitle{essencebar}{本质视角}}}
+\newtcolorbox{method}{fwboxbase={methodbar}{methodbg},
+  before upper={\fwboxtitle{methodbar}{方法}}}
+\newtcolorbox{pitfall}{fwboxbase={pitfallbar}{pitfallbg},
+  before upper={\fwboxtitle{pitfallbar}{易错点}}}
+\newtcolorbox{example}{fwboxbase={examplebar}{examplebg},
+  before upper={\fwboxtitle{examplebar}{例题}}}
+\newtcolorbox{analysis}{fwboxbase={methodbar}{methodbg},
+  before upper={\fwboxtitle{methodbar}{题目分析}}}
+\newtcolorbox{trap}{fwboxbase={pitfallbar}{pitfallbg},
+  before upper={\fwboxtitle{pitfallbar}{陷阱}}}
+
+% ---- 代码块容器（纯文本浅灰底细框 + 自动折行，无花哨多色高亮）----
+\newtcolorbox{fwcodebox}{
+  enhanced,
+  breakable=true,
+  colback=codebg,
+  colframe=codeborder,
+  boxrule=0.4pt,
+  arc=1.5pt,
+  outer arc=1.5pt,
+  left=7pt,
+  right=7pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=7pt,
+  after skip=7pt
+}
+
+% ---- 插图尺寸与图注安全限制 ----
+\setkeys{Gin}{width=0.90\linewidth,height=0.40\textheight,keepaspectratio}
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip 5pt
+  {\centering\fontsize{9.5pt}{14pt}\selectfont\color{mutedcolor}#1：#2\par}%
+  \vskip 4pt
+}
+\makeatother

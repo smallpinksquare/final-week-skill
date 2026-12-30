@@ -1,19 +1,27 @@
-% cover.tex — 封面页模板（独立可复用，改下面占位符文字即可）
-% 合自离散封面风格：主色标题 + 副标题 + 横线 + 日期 + 底部模块列表。
-% 不要删 \begin{titlepage} ... \end{titlepage} 框架。
-
+% cover.tex — 单页白底居中封面（仅展示安全转义后的元数据，不修改后续页面页码状态）
 \begin{titlepage}
 \centering
-\vspace*{3.5cm}
+\vspace*{40mm}
 
-{\Huge\bfseries\color{maincolor} 【板块名称】\par}
-\vspace{1.2cm}
-{\Large\color{black!70} 【副标题，如：基于课程提纲的系统讲解】\par}
-\vspace{0.8cm}
-{\color{maincolor}\rule{0.5\textwidth}{1.2pt}\par}
-\vspace{0.4cm}
-{\large\color{black!60} 【日期，如：2026 年 6 月】\par}
+{\fontsize{26pt}{36pt}\selectfont\sffamily\bfseries\color{maincolor}\FWTitle\par}
+
+\ifdefempty{\FWSubtitle}{}{%
+  \vspace{8mm}
+  {\fontsize{13pt}{20pt}\selectfont\sffamily\color{mutedcolor}\FWSubtitle\par}
+}
+
+\vspace{9mm}
+{\color{maincolor}\rule{0.45\textwidth}{0.8pt}\par}
+
+\ifdefempty{\FWDate}{}{%
+  \vspace{6mm}
+  {\fontsize{10.5pt}{16pt}\selectfont\color{mutedcolor}\FWDate\par}
+}
+
 \vfill
-{\small\color{gray} 【底部模块列表，如：模块 A \quad 模块 B \quad 模块 C】\par}
+
+\ifdefempty{\FWModules}{}{%
+  {\fontsize{9.5pt}{15pt}\selectfont\sffamily\color{mutedcolor}\FWModules\par}
+  \vspace*{8mm}
+}
 \end{titlepage}
-\pagenumbering{roman}
